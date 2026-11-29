@@ -23,11 +23,13 @@ import simpl from "./routes/simpl.js";
 import fachgespraech from "./routes/fachgespraech.js";
 import abfrage from "./routes/abfrage.js";
 import quellencheck from "./routes/quellencheck.js";
+import modelmaker from "./routes/modelmaker.js";
 // add new routes here
 
 
 const app = express();
 app.use(express.static("public")); // 💡 Statische Dateien aus "public" freigeben
+app.use("/modelmaker", modelmaker); // vor express.json: eigenes Grössenlimit
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 

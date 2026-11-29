@@ -109,6 +109,18 @@ Seite: `ideas.html`
 | Anthropic | Claude Sonnet 5.5 | Brainstorming aus 7 Perspektiven, Synthese der Ideen und Erstellen der Mindmap |
 
 
+## Gestalten
+
+
+### Modelmaker (ergänzt 29.11.2026)
+
+Seite: `modelmaker.html`
+
+| Firma | Modell | Verwendung |
+|---|---|---|
+| Anthropic | Claude Sonnet 5.5 (umstellbar mit `MODELMAKER_MODEL`) | Rückfragen stellen, die Website programmieren und die Vorschau prüfen |
+
+
 ## Unterstützung
 
 

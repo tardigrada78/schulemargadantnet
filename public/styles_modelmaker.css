@@ -1,0 +1,185 @@
+/* Modelmaker: nur Layout, Chat und Vorschau. Alles Übrige kommt aus styles_synthwave.css */
+
+[hidden] {
+  display: none !important;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.mm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin: 0.8rem 0;
+}
+
+.mm-cost {
+  margin-right: auto;
+  align-self: center;
+}
+
+.mm-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) 3fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* wie .grid-item */
+.mm-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: rgba(15, 15, 30, 0.5);
+  padding: 1.2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(100, 150, 255, 0.15);
+}
+
+.mm-chat {
+  height: 80vh;
+  min-height: 500px;
+}
+
+#chat {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-right: 0.3rem;
+}
+
+.msg {
+  flex-shrink: 0;
+  max-width: 90%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg.assistant {
+  align-self: flex-start;
+  background: rgba(100, 50, 255, 0.1);
+  border: 1px solid rgba(100, 150, 255, 0.3);
+}
+
+.msg.user {
+  align-self: flex-end;
+  background: rgba(0, 200, 255, 0.12);
+  border: 1px solid rgba(0, 200, 255, 0.3);
+}
+
+img.msg {
+  max-width: 60%;
+  padding: 0.3rem;
+}
+
+img.msg:hover {
+  transform: none;
+}
+
+.msg.notice {
+  align-self: center;
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.question button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 0.4rem 0 0;
+}
+
+.free-text {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.free-text button {
+  width: auto;
+}
+
+.tool-line {
+  font-size: 0.8rem;
+  color: #9aa0a6;
+}
+
+.tool-line::before {
+  content: '▸ ';
+  color: #00c8ff;
+}
+
+#status {
+  color: #00c8ff;
+  font-style: italic;
+}
+
+#status:empty {
+  display: none;
+}
+
+#error {
+  color: #ff6b6b;
+}
+
+#imageRow label {
+  white-space: normal;
+}
+
+#preview {
+  height: 75vh;
+  min-height: 450px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(100, 150, 255, 0.3);
+}
+
+#preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+#preview.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9aa0a6;
+}
+
+#preview.empty::before {
+  content: 'Hier erscheint die Vorschau.';
+}
+
+.mm-panel details {
+  margin-top: 0.6rem;
+}
+
+.mm-panel summary {
+  cursor: pointer;
+  color: #00c8ff;
+}
+
+#code pre {
+  max-height: 300px;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 0.8rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 900px) {
+  .mm-layout {
+    grid-template-columns: 1fr;
+  }
+}

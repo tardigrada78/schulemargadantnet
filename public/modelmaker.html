@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelmaker</title>
+  <link rel="stylesheet" href="styles_synthwave.css" />
+  <link rel="stylesheet" href="styles_modelmaker.css" />
+</head>
+
+<body>
+  <div id="site-header"></div>
+  <script>
+    fetch('/header.html').then(r => r.text()).then(h => document.getElementById('site-header').innerHTML = h);
+  </script>
+
+  <h1>Modelmaker</h1>
+  <p>Letzte Aktualisierung: 29.11.2026</p>
+  <details class="info-box">
+    <summary>Info zu den verwendeten KI-Modellen</summary>
+    <table class="model-table">
+      <thead>
+        <tr>
+          <th>Firma</th>
+          <th>Modellbezeichnung</th>
+          <th>Verwendung auf dieser Seite</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Anthropic</td>
+          <td id="modelName">Claude Sonnet 5.5</td>
+          <td>Rückfragen stellen, die Website programmieren und die Vorschau prüfen</td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+
+  <p>Bauen Sie im Chat mit der KI eine interaktive Website zu einem naturwissenschaftlichen Thema: eine Animation,
+    eine Simulation oder ein bedienbares Modell. Rechts sehen Sie laufend die Vorschau.</p>
+  <p>Ihre fertige Website können Sie mitnehmen: Laden Sie die ZIP-Datei herunter, entpacken Sie sie und öffnen Sie die
+    Datei <strong>index.html</strong> per Doppelklick. Die Website läuft dann direkt in Ihrem Browser, auch ohne
+    Internetverbindung.</p>
+  <p class="small">Geben Sie keine persönlichen Daten ein: Texte und Bild werden an Anthropic gesendet. Das Projekt
+    bleibt nur in diesem Browser-Tab. Laden Sie es herunter, bevor Sie den Tab schliessen.</p>
+
+  <div class="mm-toolbar">
+    <p id="cost" class="mm-cost" title="Grobe Schätzung aus den verbrauchten Tokens. Abgebrochene Anfragen sind nicht enthalten." hidden></p>
+    <button type="button" id="downloadBtn" disabled>Download (ZIP)</button>
+    <button type="button" id="loadBtn">Projekt laden</button>
+    <button type="button" id="newBtn">Neues Projekt</button>
+    <button type="button" id="restartBtn" disabled>Neu starten</button>
+    <input type="file" id="zipInput" accept=".zip,application/zip" hidden>
+  </div>
+
+  <div class="mm-layout">
+    <section class="mm-panel mm-chat">
+      <div id="chat" aria-live="polite"></div>
+      <p id="status"></p>
+      <div id="error" hidden>
+        <span id="errorText"></span>
+        <button type="button" id="retryBtn" hidden>Erneut versuchen</button>
+      </div>
+      <form id="form">
+        <div id="imageRow">
+          <label for="imageInput">Vorlage als Bild (optional, nur zu Beginn):</label>
+          <input type="file" id="imageInput" accept="image/*">
+        </div>
+        <textarea id="input" rows="3" maxlength="5000"
+          placeholder="Worum soll es gehen? z. B. «Ein Modell, mit dem man die Diffusion durch eine Membran ausprobieren kann»"></textarea>
+        <button type="submit" id="sendBtn">Senden</button>
+      </form>
+    </section>
+
+    <section class="mm-panel">
+      <div id="preview" class="empty"></div>
+      <details>
+        <summary>Code anschauen</summary>
+        <div id="code"></div>
+      </details>
+    </section>
+  </div>
+
+  <script src="/modelmaker/lib/jszip.js"></script>
+  <script type="module" src="/modelmaker/main.js"></script>
+</body>
+
+</html>
