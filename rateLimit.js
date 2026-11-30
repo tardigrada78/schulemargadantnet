@@ -1,14 +1,18 @@
 import { randomUUID } from "crypto";
 
+const defaultMessage = (minutes) =>
+  `Das Limit an KI-Anfragen ist erreicht. Bitte in ${minutes} Minute(n) weiterarbeiten.`;
+
 /**
  * Einfaches Rate-Limit pro anonymer Sitzung: zufällige ID im Cookie, Zähler nur im Arbeitsspeicher.
  * @param {object} options
  * @param {string} options.cookieName - Name des Sitzungs-Cookies
  * @param {number} options.limit      - Erlaubte Anfragen pro Zeitfenster
  * @param {number} options.windowMs   - Länge des Zeitfensters in Millisekunden
+ * @param {(minutes: number, req: object) => string} [options.message] - Eigener Text bei erreichtem Limit
  * @returns Express-Middleware
  */
-export function sessionRateLimit({ cookieName, limit, windowMs }) {
+export function sessionRateLimit({ cookieName, limit, windowMs, message = defaultMessage }) {
   const sessions = new Map(); // id -> { count, resetAt }
 
   // Abgelaufene Einträge regelmässig entfernen
@@ -36,9 +40,7 @@ export function sessionRateLimit({ cookieName, limit, windowMs }) {
 
     if (entry.count >= limit) {
       const minutes = Math.ceil((entry.resetAt - now) / 60000);
-      return res.status(429).json({
-        error: `Das Limit an KI-Anfragen ist erreicht. Bitte in ${minutes} Minute(n) weiterarbeiten.`,
-      });
+      return res.status(429).json({ error: message(minutes, req) });
     }
 
     entry.count++;

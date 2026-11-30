@@ -15,6 +15,12 @@ Vorgehen:
 - Prüfe nach grösseren Änderungen das Ergebnis mit view_preview und behebe Fehler, bevor du antwortest.
 - Antworte kurz. Wiederhole keinen Code im Chat. Sage, was neu ist und was man ausprobieren kann, und schlage höchstens einen nächsten Schritt vor.`;
 
+// Wird je nach Sprachwahl an den Systemprompt angehängt
+export const LANGUAGE_PROMPTS = {
+  de: "In der Oberfläche ist Deutsch gewählt. Schreibe alles, was sich an die Schülerin oder den Schüler richtet, auf Deutsch: Antworten im Chat, Fragen und Antwortmöglichkeiten in ask_question und die sichtbaren Texte neuer Websites. Das gilt immer, auch wenn die Schülerin oder der Schüler in einer anderen Sprache schreibt oder frühere Nachrichten englisch sind. Bestehende Texte der Website übersetzt du nur auf Wunsch.",
+  en: "The student has selected English in the interface. Write everything addressed to the student in English: chat replies, questions and answer options in ask_question, and the visible text of new websites. This always applies, even if the student writes in another language or earlier messages are in German. Only translate existing website text if asked to.",
+};
+
 const pathProperty = {
   type: "string",
   description: "Dateiname ohne Ordner: index.html, *.css oder *.js",

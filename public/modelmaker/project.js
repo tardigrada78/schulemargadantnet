@@ -1,4 +1,5 @@
 // Projektzustand (nur im Browser): Dateien, Verlauf, Zwischenstand, ZIP, Bild
+import { t } from "./i18n.js";
 
 const STORAGE_KEY = "modelmaker-projekt";
 const PROJECT_FILE = "modelmaker-projekt.json";
@@ -11,15 +12,15 @@ const KEEP_WRITES = 2;
 
 export const TRIMMED_CONTENT = "[gekürzt – aktuellen Stand mit read_file lesen]";
 const OLD_SCREENSHOT = "[alter Screenshot entfernt]";
-const MISSING_IMAGE = "[Das hochgeladene Bild ist nicht im Projekt gespeichert.]";
 
-// cost: geschätzte KI-Kosten dieses Projekts in US$
+// cost: geschätzte KI-Kosten dieses Projekts in US$; language: Sprache der letzten Anfrage
 export const project = { files: {}, messages: [], cost: 0 };
 
 export function resetProject() {
   project.files = {};
   project.messages = [];
   project.cost = 0;
+  delete project.language;
   sessionStorage.removeItem(STORAGE_KEY);
 }
 
@@ -32,12 +33,13 @@ export const errorResult = (id, text) => ({ type: "tool_result", tool_use_id: id
 
 export function checkFile(path, content, maxFileKb, files = project.files) {
   if (typeof path !== "string" || !/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(path) || !(path === "index.html" || /\.(css|js)$/.test(path))) {
-    return "Unerlaubter Dateiname. Erlaubt sind nur index.html, *.css und *.js ohne Unterordner.";
+    return t("Unerlaubter Dateiname. Erlaubt sind nur index.html, *.css und *.js ohne Unterordner.",
+      "File name not allowed. Only index.html, *.css and *.js without subfolders are allowed.");
   }
-  if (typeof content !== "string") return "Der Dateiinhalt fehlt.";
-  if (new Blob([content]).size > maxFileKb * 1024) return `Die Datei ist grösser als ${maxFileKb} KB.`;
+  if (typeof content !== "string") return t("Der Dateiinhalt fehlt.", "The file content is missing.");
+  if (new Blob([content]).size > maxFileKb * 1024) return t(`Die Datei ist grösser als ${maxFileKb} KB.`, `The file is larger than ${maxFileKb} KB.`);
   if (!Object.hasOwn(files, path) && Object.keys(files).length >= MAX_FILES) {
-    return `Es sind höchstens ${MAX_FILES} Dateien erlaubt.`;
+    return t(`Es sind höchstens ${MAX_FILES} Dateien erlaubt.`, `At most ${MAX_FILES} files are allowed.`);
   }
   return null;
 }
@@ -129,6 +131,7 @@ export function restoreSession() {
     project.files = saved.files;
     project.messages = saved.messages;
     project.cost = Number(saved.cost) || 0;
+    project.language = saved.language;
     return true;
   } catch {
     return false;
@@ -143,7 +146,10 @@ export async function createZip() {
   for (const block of messages.flatMap((m) => m.content)) {
     if (block.type === "image" && block.source.data.length > MAX_EXPORT_IMAGE_CHARS) {
       delete block.source;
-      Object.assign(block, { type: "text", text: MISSING_IMAGE });
+      Object.assign(block, {
+        type: "text",
+        text: t("[Das hochgeladene Bild ist nicht im Projekt gespeichert.]", "[The uploaded image is not stored in the project.]"),
+      });
     }
   }
   const zip = new JSZip();
@@ -159,8 +165,8 @@ const validMessages = (messages) =>
 
 /** Liest eine Projekt-ZIP ein, ohne das aktuelle Projekt zu verändern. */
 export async function readZip(file, config) {
-  const invalid = new Error("Das ist keine gültige Modelmaker-ZIP-Datei.");
-  if (file.size > MAX_ZIP_BYTES) throw new Error("Die ZIP-Datei ist zu gross.");
+  const invalid = new Error(t("Das ist keine gültige Modelmaker-ZIP-Datei.", "This is not a valid Modelmaker ZIP file."));
+  if (file.size > MAX_ZIP_BYTES) throw new Error(t("Die ZIP-Datei ist zu gross.", "The ZIP file is too large."));
   const zip = await JSZip.loadAsync(file).catch(() => { throw invalid; });
   const entry = zip.file(new RegExp(`(^|/)${PROJECT_FILE.replace(".", "\\.")}$`))[0];
   if (!entry) throw invalid;
@@ -189,7 +195,8 @@ export async function readZip(file, config) {
 /** Verkleinert das Bild und gibt einen image-Block der Messages API zurück. */
 export async function imageToBlock(file) {
   const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error("Dieses Bild kann nicht gelesen werden (erlaubt sind z. B. JPEG oder PNG).");
+    throw new Error(t("Dieses Bild kann nicht gelesen werden (erlaubt sind z. B. JPEG oder PNG).",
+      "This image cannot be read (JPEG or PNG work, for example)."));
   });
   const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

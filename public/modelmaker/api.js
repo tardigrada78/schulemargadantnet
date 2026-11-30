@@ -1,4 +1,5 @@
 // Kommunikation mit dem Backend (Antwort wird als Server-Sent Events gestreamt)
+import { language, t } from "./i18n.js";
 
 const SILENCE_TIMEOUT_MS = 60000; // der Server sendet mindestens alle 10 s ein Lebenszeichen
 
@@ -11,7 +12,7 @@ export class ApiError extends Error {
 
 export async function loadConfig() {
   const response = await fetch("/modelmaker/config");
-  if (!response.ok) throw new ApiError("Die Konfiguration konnte nicht geladen werden.");
+  if (!response.ok) throw new ApiError(t("Die Konfiguration konnte nicht geladen werden.", "The configuration could not be loaded."));
   return response.json();
 }
 
@@ -31,7 +32,7 @@ export async function sendMessages(messages, { signal, onStatus }) {
 
   try {
     restartTimer();
-    const response = await fetch("/modelmaker/message", {
+    const response = await fetch(`/modelmaker/message?lang=${language}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ messages }),
@@ -39,7 +40,7 @@ export async function sendMessages(messages, { signal, onStatus }) {
     });
     if (!response.ok) {
       const data = await response.json().catch(() => ({}));
-      throw new ApiError(data.error || `Der Server meldet einen Fehler (${response.status}).`);
+      throw new ApiError(data.error || t(`Der Server meldet einen Fehler (${response.status}).`, `The server reports an error (${response.status}).`));
     }
 
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -60,10 +61,10 @@ export async function sendMessages(messages, { signal, onStatus }) {
         else if (event === "done") return data;
       }
     }
-    throw new ApiError("Die Verbindung wurde unterbrochen. Bitte erneut versuchen.");
+    throw new ApiError(t("Die Verbindung wurde unterbrochen. Bitte erneut versuchen.", "The connection was interrupted. Please try again."));
   } catch (error) {
     if (error instanceof ApiError || signal.aborted) throw error;
-    throw new ApiError("Die KI antwortet nicht. Bitte Verbindung prüfen und erneut versuchen.");
+    throw new ApiError(t("Die KI antwortet nicht. Bitte Verbindung prüfen und erneut versuchen.", "The AI is not responding. Please check your connection and try again."));
   } finally {
     clearTimeout(timer);
     signal.removeEventListener("abort", abort);

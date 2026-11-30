@@ -6,7 +6,7 @@ import { createRequire } from "module";
 import path from "path";
 import { sessionRateLimit } from "../rateLimit.js";
 import { estimateCost, hasPrice } from "../aiCost.js";
-import { SYSTEM_PROMPT, getTools } from "./modelmaker_prompt.js";
+import { SYSTEM_PROMPT, LANGUAGE_PROMPTS, getTools } from "./modelmaker_prompt.js";
 
 const router = Router();
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -75,25 +75,38 @@ function cleanMessages(messages) {
   });
 }
 
-function apiErrorMessage(error) {
+// Sprachwahl aus der URL, damit sie auch bei nicht lesbarem Request bekannt ist
+const getLanguage = (req) => (req.query.lang === "en" ? "en" : "de");
+const t = (req, de, en) => (getLanguage(req) === "en" ? en : de);
+
+function apiErrorMessage(req, error) {
   if (error instanceof Anthropic.RateLimitError) {
-    return "Die KI ist gerade stark ausgelastet. Bitte in einer Minute erneut versuchen.";
+    return t(req, "Die KI ist gerade stark ausgelastet. Bitte in einer Minute erneut versuchen.",
+      "The AI is very busy right now. Please try again in a minute.");
   }
   if (error instanceof Anthropic.APIConnectionError) {
-    return "Die KI antwortet nicht. Bitte erneut versuchen.";
+    return t(req, "Die KI antwortet nicht. Bitte erneut versuchen.", "The AI is not responding. Please try again.");
   }
   if (error instanceof Anthropic.BadRequestError) {
-    return "Die KI konnte diese Anfrage nicht verarbeiten.";
+    return t(req, "Die KI konnte diese Anfrage nicht verarbeiten.", "The AI could not process this request.");
   }
   if (error?.status === 529 || error?.error?.error?.type === "overloaded_error") {
-    return "Die KI ist gerade überlastet. Bitte in einer Minute erneut versuchen.";
+    return t(req, "Die KI ist gerade überlastet. Bitte in einer Minute erneut versuchen.",
+      "The AI is overloaded right now. Please try again in a minute.");
   }
-  return "Fehler bei der Anfrage an die KI. Bitte erneut versuchen.";
+  return t(req, "Fehler bei der Anfrage an die KI. Bitte erneut versuchen.", "The request to the AI failed. Please try again.");
 }
 
 router.post(
   "/message",
-  sessionRateLimit({ cookieName: "modelmaker_sid", limit: RATE_LIMIT, windowMs: RATE_WINDOW_MIN * 60000 }),
+  sessionRateLimit({
+    cookieName: "modelmaker_sid",
+    limit: RATE_LIMIT,
+    windowMs: RATE_WINDOW_MIN * 60000,
+    message: (minutes, req) =>
+      t(req, `Das Limit an KI-Anfragen ist erreicht. Bitte in ${minutes} Minute(n) weiterarbeiten.`,
+        `The limit of AI requests has been reached. Please continue in ${minutes} minute(s).`),
+  }),
   express.json({ limit: `${MAX_REQUEST_MB}mb` }),
   async (req, res) => {
     let messages;
@@ -101,7 +114,7 @@ router.post(
       // Aus dem Request wird ausschliesslich "messages" verwendet
       messages = cleanMessages(req.body?.messages);
     } catch (error) {
-      return res.status(400).json({ error: `Ungültige Anfrage: ${error.message}` });
+      return res.status(400).json({ error: `${t(req, "Ungültige Anfrage", "Invalid request")}: ${error.message}` });
     }
 
     res.writeHead(200, {
@@ -122,7 +135,11 @@ router.post(
         thinking: { type: "adaptive" },
         output_config: { effort: EFFORT },
         // Prompt Caching: Werkzeuge + Systemprompt, dazu automatisch der wachsende Verlauf
-        system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+        // Die Sprachvorgabe steht dahinter, so bleibt der erste Teil für beide Sprachen im Cache
+        system: [
+          { type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+          { type: "text", text: LANGUAGE_PROMPTS[getLanguage(req)] },
+        ],
         cache_control: { type: "ephemeral" },
         tools: TOOLS,
         messages,
@@ -165,7 +182,7 @@ router.post(
       if (!res.destroyed) {
         console.error("❌ Modelmaker-Fehler:", error.status ?? "", error.message);
         send("error", {
-          error: apiErrorMessage(error),
+          error: apiErrorMessage(req, error),
           // Verlauf mit veralteten Thinking-Blöcken: das Frontend bereinigt und wiederholt
           code: error.status === 400 && /thinking|signature/i.test(error.message) ? "history" : undefined,
         });
@@ -180,9 +197,12 @@ router.post(
 // Fehler beim Einlesen des Requests (z. B. zu gross)
 router.use((error, req, res, next) => {
   if (error.type === "entity.too.large") {
-    return res.status(413).json({ error: "Das Projekt ist zu gross geworden. Bitte laden Sie es herunter und beginnen Sie ein neues." });
+    return res.status(413).json({
+      error: t(req, "Das Projekt ist zu gross geworden. Bitte laden Sie es herunter und beginnen Sie ein neues.",
+        "The project has become too large. Please download it and start a new one."),
+    });
   }
-  res.status(error.status || 500).json({ error: "Die Anfrage konnte nicht gelesen werden." });
+  res.status(error.status || 500).json({ error: t(req, "Die Anfrage konnte nicht gelesen werden.", "The request could not be read.") });
 });
 
 export default router;
