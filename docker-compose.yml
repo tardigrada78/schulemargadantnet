@@ -17,6 +17,12 @@ services:
     environment:
       - NODE_ENV=development
       - GOOGLE_APPLICATION_CREDENTIALS=/app/.env.vertexkey.json
+      # Keys aus /etc/environment des Hosts durchreichen (ohne Wert = aus der Shell übernehmen)
+      - OPENAI_API_KEY
+      - ANTHROPIC_API_KEY
+      - GEMINI_API_KEY
+      - NEWS_API_KEY=${NEWSAPI_KEY}
+      - SMTP_PASS
     env_file:
       - .env
     # Automatischer Neustart bei Änderungen

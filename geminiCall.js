@@ -47,8 +47,8 @@ export async function geminiImage(prompt) {
 }
 
 /**
- * Erzeugt Sprache. Die Stilanweisung steht in einem eigenen Abschnitt,
- * damit sie nicht mitgesprochen wird.
+ * Erzeugt Sprache. Der Text wird wörtlich gesprochen; die Stilanweisung
+ * steht deshalb in speech_metadata, damit sie nicht mitgesprochen wird.
  * @param {string} text - Der zu sprechende Text
  * @param {string} style - Stilanweisung (Englisch empfohlen)
  * @param {string} voiceName - Gemini-Stimme, z.B. "Sulafat"
@@ -56,11 +56,7 @@ export async function geminiImage(prompt) {
  */
 export async function geminiSpeech(text, style, voiceName = "Sulafat") {
   const data = await geminiRequest(TTS_MODEL, {
-    contents: [
-      {
-        parts: [{ text: `#### DIRECTOR NOTES\n${style}\n\n#### TRANSCRIPT\n${text}` }],
-      },
-    ],
+    contents: [{ parts: [{ text, speech_metadata: { style } }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: {

@@ -1,6 +1,7 @@
 import { Router } from "express";
 const router = Router();
 import OpenAI from "openai";
+import { geminiSpeech } from "../geminiCall.js";
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 // Funktion um Satz zu schreiben
@@ -28,15 +29,9 @@ async function doSentence() {
 // Funktion um Audioausgabe zu erstellen
 async function getSpeech(story) {
   try {
-    const mp3 = await openai.audio.speech.create({
-      model: "gpt-4o-mini-tts",
-      voice: "nova",
-      instructions: "Speak in a very clear standard Chinese language for students learning Chinese. Use a voice for telling fairytales.",
-      input: story,
-    });
-    const buffer = Buffer.from(await mp3.arrayBuffer());
-    const base64Audio = buffer.toString("base64");
-    return `data:audio/mpeg;base64,${base64Audio}`;
+    const instructions =
+      "Style: very clear standard Mandarin Chinese for students learning Chinese, the voice of a calm fairytale narrator. Speak slowly and clearly.";
+    return await geminiSpeech(story, instructions, "Sulafat");
   } catch (error) {
     console.error("Fehler bei der Sprachsynthese:", error);
     throw new Error("Fehler beim Generieren der Sprachdatei.");

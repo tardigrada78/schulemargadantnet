@@ -3,6 +3,7 @@ const router = Router();
 import OpenAI from "openai";
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 import Anthropic from "@anthropic-ai/sdk";
+import { geminiSpeech } from "../geminiCall.js";
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 // Funktion für LLM-Anfrage (mit und ohne Kontext)
@@ -224,15 +225,9 @@ async function doPodcastText(scriptText, language) {
 //  Funktion um Audio für Podcast zu erstellen
 async function doPodcastAudio(podcastText) {
   try {
-    const mp3 = await openai.audio.speech.create({
-      model: "gpt-4o-mini-tts",
-      voice: "nova",
-      instructions: "Sprich mit einer klaren, dynamischen Stimme, in lebendigem, mittlerem Tempo, mit einer begeisterten und mitreißenden Tonlage, die Neugier weckt und komplexe Themen spannend und zugänglich erscheinen lässt.",
-      input: podcastText,
-    });
-    const buffer = Buffer.from(await mp3.arrayBuffer());
-    const base64Audio = buffer.toString("base64");
-    return `data:audio/mpeg;base64,${base64Audio}`;
+    const instructions =
+      "Style: clear, dynamic podcast host voice at a lively, medium pace, with an enthusiastic and engaging tone that sparks curiosity and makes complex topics exciting and accessible.";
+    return await geminiSpeech(podcastText, instructions, "Sulafat");
   } catch (error) {
     console.error("Fehler bei der Sprachsynthese:", error);
     throw new Error("Fehler beim Generieren der Sprachdatei.");

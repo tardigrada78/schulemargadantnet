@@ -2,6 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import fs from "fs";
 import OpenAI from "openai";
+import { geminiSpeech } from "../geminiCall.js";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const router = Router();
@@ -36,15 +37,7 @@ async function doChat(chatContent, chatProtocol) {
 // Generiert Audio aus Text
 async function doAudio(content, voice, voiceProfile) {
   try {
-    const mp3 = await openai.audio.speech.create({
-      model: "gpt-4o-mini-tts",
-      voice: voice,
-      instructions: voiceProfile,
-      input: content,
-    });
-    const buffer = Buffer.from(await mp3.arrayBuffer());
-    const base64Audio = buffer.toString("base64");
-    return `data:audio/mpeg;base64,${base64Audio}`;
+    return await geminiSpeech(content, voiceProfile, voice || "Sulafat");
   } catch (error) {
     console.error("Fehler bei der Sprachsynthese:", error);
     throw new Error("Fehler beim Generieren der Sprachdatei.");

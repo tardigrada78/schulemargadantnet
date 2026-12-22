@@ -14,7 +14,7 @@
     fetch('/header.html').then(r => r.text()).then(h => document.getElementById('site-header').innerHTML = h);
   </script>
     <h1>Chinesisch plaudern</h1>
-    <p>Letzte Aktualisierung: 23.3.2026</p>
+    <p>Letzte Aktualisierung: 22.12.2026</p>
     <details class="info-box">
         <summary>Info zu den verwendeten KI-Modellen</summary>
         <table class="model-table">
@@ -32,8 +32,8 @@
                     <td>Beantworten im Chinesisch-Chat</td>
                 </tr>
                 <tr>
-                    <td>OpenAI</td>
-                    <td>gpt-4o-mini-tts</td>
+                    <td>Google</td>
+                    <td>gemini-3.8-flash-tts</td>
                     <td>Sprachausgabe der Antworten</td>
                 </tr>
                 <tr>
@@ -52,20 +52,17 @@
     <h3>KI</h3>
     <div id="roundedDiv">Sprechen oder schreiben Sie etwas, damit die KI antworten kann.</div>
     <div id="audioDiv"></div><br><br>
-    <label for="voice">Stimme der KI. Die Stimmen können <a href="https://www.openai.fm/">hier</a> probegehört
-        werden.</label>
+    <label for="voice">Stimme der KI</label>
     <select id="voice" name="voice">
-        <option value="alloy">Alloy (f)</option>
-        <option value="ash">Ash (m)</option>
-        <option value="ballad">Ballad</option>
-        <option value="coral">Coral (f)</option>
-        <option value="echo">Echo (m)</option>
-        <option value="fable">Fable (m)</option>
-        <option value="nova" selected>Nova (f)</option>
-        <option value="onyx">Onyx (m)</option>
-        <option value="sage">Sage (f)</option>
-        <option value="shimmer">Shimmer (f)</option>
-        <option value="verse">Verse (m)</option>
+        <option value="Sulafat" selected>Sulafat (warm)</option>
+        <option value="Kore">Kore (bestimmt)</option>
+        <option value="Aoede">Aoede (locker)</option>
+        <option value="Leda">Leda (jugendlich)</option>
+        <option value="Achernar">Achernar (sanft)</option>
+        <option value="Charon">Charon (informativ)</option>
+        <option value="Puck">Puck (beschwingt)</option>
+        <option value="Orus">Orus (bestimmt)</option>
+        <option value="Fenrir">Fenrir (aufgeregt)</option>
     </select>
     <div id="progressDiv"></div>
 
@@ -199,7 +196,7 @@
                 document.getElementById("progressDiv").innerHTML = `<p>❌ Fehler</p>`;
             }
             let voice = document.getElementById("voice").value;
-            let voiceProfile = "Sprich mit einer warmen, fröhlichen Stimme. Sprich langsam, klar und sehr deutlich. Du sprichst mit einem Anfänger der chinesischen Sprache.";
+            let voiceProfile = "Style: warm and cheerful standard Mandarin Chinese. Speak slowly, clearly and very distinctly, talking to a beginner learning Chinese.";
             generateAudio(chatAI, voice, voiceProfile)
                 .then((speechURL) => {
                     document.getElementById("audioDiv").innerHTML = `<audio id="audioPlayer" controls src="${speechURL}"></audio>`;
